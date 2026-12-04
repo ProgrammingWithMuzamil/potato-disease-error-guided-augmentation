@@ -1,0 +1,7 @@
+comparator,seeds,mean_delta,sd_delta,minimum_delta,maximum_delta,positive_seeds
+vit_base,3,-0.010776,0.051527,-0.068862,0.029424,2
+continued_no_aug,3,-0.007787,0.060582,-0.073726,0.045411,2
+uniform,3,-0.039031,0.066094,-0.115318,0.000997,1
+inverse_frequency,3,-0.042747,0.098441,-0.155242,0.027622,1
+class_only,3,-0.001339,0.010880,-0.013805,0.006243,2
+random_pool_matched,3,0.002068,0.017961,-0.018545,0.014355,2

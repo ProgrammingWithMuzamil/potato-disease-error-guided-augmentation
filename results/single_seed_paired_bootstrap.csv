@@ -1,0 +1,6 @@
+comparison,delta_macro_f1,ci_95_low,ci_95_high,bootstrap_replicates,method
+proposed_pair_aware - class_only,0.016178,0.014725,0.017563,3000,paired class-stratified image bootstrap
+proposed_pair_aware - uniform,0.006646,0.005542,0.007774,3000,paired class-stratified image bootstrap
+proposed_pair_aware - inverse_frequency,0.007666,0.006534,0.008866,3000,paired class-stratified image bootstrap
+proposed_pair_aware - continued_no_aug,0.014789,0.013422,0.016125,3000,paired class-stratified image bootstrap
+proposed_pair_aware - vit_base,0.016695,0.015335,0.018108,3000,paired class-stratified image bootstrap

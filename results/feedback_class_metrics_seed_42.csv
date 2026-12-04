@@ -1,0 +1,4 @@
+class,support,precision,recall,f1
+healthy,24,0.888889,1.000000,0.941176
+early_blight,144,1.000000,0.993056,0.996516
+late_blight,156,0.993506,0.980769,0.987097

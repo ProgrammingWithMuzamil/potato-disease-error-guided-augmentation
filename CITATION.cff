@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite this repository."
+title: "Enhanced Potato Disease Detection via Transformer-Based Data Augmentation for Precision Agriculture"
+type: software
+authors:
+  - family-names: Muzamil
+    given-names: Muhammad
+    affiliation: "University Institute of Information Technology, PMAS-Arid Agriculture University Rawalpindi"
+date-released: "2026-12-04"
+license: MIT

@@ -1,0 +1,8 @@
+arm,macro_f1_mean,macro_f1_std
+vit_base,0.895098,0.068833
+continued_no_aug,0.892110,0.063078
+uniform,0.923353,0.053434
+inverse_frequency,0.927070,0.022376
+class_only,0.885662,0.108528
+proposed_pair_aware,0.884323,0.119391
+random_pool_matched,0.882255,0.101447

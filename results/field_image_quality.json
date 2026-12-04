@@ -1,0 +1,12 @@
+{
+  "original_image_entries": 58709,
+  "valid_evaluated_images": 58707,
+  "unreadable_excluded": 2,
+  "tolerant_decode_recovered": 2,
+  "unreadable_by_class": {
+    "healthy": 0,
+    "early_blight": 2,
+    "late_blight": 0
+  },
+  "evaluation_uses_same_valid_images_for_all_models": true
+}

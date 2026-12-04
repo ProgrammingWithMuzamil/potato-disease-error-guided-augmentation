@@ -1,0 +1,1327 @@
+==================== notebook cell 1 (00_setup_project) ====================
+Mounted at /content/drive
+Cell 1 complete
+Project folder: /content/drive/MyDrive/Potato_Disease_Research
+Completed cells: [1]
+
+==================== notebook cell 2 (01_download_plantvillage) ====================
+Apni kaggle.json file select karo:
+Saving kaggle.json to kaggle.json
+Downloading PlantVillage to Google Drive...
+Cell 2 complete
+Archive: /content/drive/MyDrive/Potato_Disease_Research/data/plantvillage_archive/plantdisease.zip
+Archive size (GB): 0.69
+Potato image entries: 4304
+Completed cells: [1, 2]
+
+==================== notebook cell 3 (02_download_field_dataset) ====================
+earlyblt.zip: saved archive found
+earlyblt.zip: verified — 17,772 real images
+
+Downloading healthy.zip...
+healthy.zip: verified — 20,438 real images
+
+Downloading lateblt.zip...
+lateblt.zip: verified — 20,499 real images
+
+Cell 3 complete
+Total real field images: 58709
+Completed cells: [1, 2, 3]
+
+==================== notebook cell 4 (03_build_split_manifests) ====================
+Potato image entries in ZIP: 4304
+Distinct class + filename pairs: 2152
+Unique PlantVillage class counts:
+label
+healthy          152
+early_blight    1000
+late_blight     1000
+Name: count, dtype: int64
+Images without a matched leaf ID: 0
+
+PlantVillage split counts:
+label      healthy  early_blight  late_blight
+split                                        
+train           96           616          584
+feedback        24           144          156
+selection       16            96          104
+test            16           144          156
+
+Cell 4 complete
+PlantVillage unique images: 2152
+Field test images: 58709
+Completed cells: [1, 2, 3, 4]
+
+==================== notebook cell 5 (04_model_and_augmentation_ops) ====================
+GPU: Tesla T4
+PyTorch: 2.11.0+cu128
+Torchvision: 0.26.0+cu128
+Copying PlantVillage ZIP to Colab runtime...
+Downloading: "https://download.pytorch.org/models/vit_b_16-c867db91.pth" to /content/drive/MyDrive/Potato_Disease_Research/checkpoints/torch_cache/checkpoints/vit_b_16-c867db91.pth
+100%|██████████| 330M/330M [00:04<00:00, 82.8MB/s]
+Model forward pass: (2, 3) — OK
+Cell 5 complete
+Preview saved: /content/drive/MyDrive/Potato_Disease_Research/graphs/augmentation_preview.png
+Completed cells: [1, 2, 3, 4, 5]
+
+==================== notebook cell 6 (05_train_baseline) ====================
+Starting baseline training from pretrained ViT weights
+Epoch 01/12 | train loss 0.1170 | selection macro F1 1.0000 | best epoch 1 | saved
+Epoch 02/12 | train loss 0.0003 | selection macro F1 0.9900 | best epoch 1 | saved
+Epoch 03/12 | train loss 0.0002 | selection macro F1 0.9883 | best epoch 1 | saved
+Epoch 04/12 | train loss 0.0000 | selection macro F1 0.9883 | best epoch 1 | saved
+Early stopping: 3 epochs without improvement.
+
+Cell 6 complete
+Best epoch: 1
+Best selection macro F1: 1.0
+Completed cells: [1, 2, 3, 4, 5, 6]
+
+==================== notebook cell 7 (06_feedback_analysis) ====================
+
+Class metrics:
+       class  support  precision   recall       f1
+     healthy       24   0.888889 1.000000 0.941176
+early_blight      144   1.000000 0.993056 0.996516
+ late_blight      156   0.993506 0.980769 0.987097
+
+Confusion matrix:
+ [[ 24   0   0]
+ [  0 143   1]
+ [  3   0 153]]
+Difficulty scores: {'healthy': np.float64(0.02941176470588236), 'early_blight': np.float64(0.005214382500967852), 'late_blight': np.float64(0.01606699751861044)}
+Proposed allocation: {'healthy': 838, 'early_blight': 0, 'late_blight': 458}
+Visual similarity candidates for review: 0
+Cell 7 complete
+Completed cells: [1, 2, 3, 4, 5, 6, 7]
+
+==================== notebook cell 8 (07_augmentation_plan) ====================
+Corrected class scores: {'healthy': 0.0, 'early_blight': 0.006944444444444444, 'late_blight': 0.019230769230769232}
+Confusion partners: {'healthy': None, 'early_blight': 'late_blight', 'late_blight': 'healthy'}
+Selected classes: ['late_blight', 'early_blight']
+Fixed budget for each method: 384
+Proposed allocation: {'healthy': 0, 'early_blight': 102, 'late_blight': 282}
+Plan saved: /content/drive/MyDrive/Potato_Disease_Research/state/corrected_augmentation_plan.json
+
+==================== notebook cell 10 (09_refine_arms) ====================
+continued_no_aug: already complete; best F1 1.0000
+
+uniform: starting refinement
+uniform | epoch 1/5 | loss 0.0013 | selection macro F1 1.0000 | best epoch 1 | saved
+uniform | epoch 2/5 | loss 0.0000 | selection macro F1 1.0000 | best epoch 1 | saved
+uniform | epoch 3/5 | loss 0.0000 | selection macro F1 1.0000 | best epoch 1 | saved
+uniform: early stopping
+
+inverse_frequency: starting refinement
+inverse_frequency | epoch 1/5 | loss 0.0004 | selection macro F1 1.0000 | best epoch 1 | saved
+inverse_frequency | epoch 2/5 | loss 0.0000 | selection macro F1 1.0000 | best epoch 1 | saved
+inverse_frequency | epoch 3/5 | loss 0.0000 | selection macro F1 1.0000 | best epoch 1 | saved
+inverse_frequency: early stopping
+
+class_only: starting refinement
+class_only | epoch 1/5 | loss 0.0001 | selection macro F1 1.0000 | best epoch 1 | saved
+class_only | epoch 2/5 | loss 0.0000 | selection macro F1 1.0000 | best epoch 1 | saved
+class_only | epoch 3/5 | loss 0.0000 | selection macro F1 1.0000 | best epoch 1 | saved
+class_only: early stopping
+
+proposed_pair_aware: starting refinement
+proposed_pair_aware | epoch 1/5 | loss 0.0010 | selection macro F1 1.0000 | best epoch 1 | saved
+proposed_pair_aware | epoch 2/5 | loss 0.0001 | selection macro F1 1.0000 | best epoch 1 | saved
+proposed_pair_aware | epoch 3/5 | loss 0.0000 | selection macro F1 1.0000 | best epoch 1 | saved
+proposed_pair_aware: early stopping
+
+Cell 9 complete
+                arm  best_epoch  best_selection_f1
+   continued_no_aug           1                1.0
+            uniform           1                1.0
+  inverse_frequency           1                1.0
+         class_only           1                1.0
+proposed_pair_aware           1                1.0
+Completed cells: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+==================== notebook cell 11 (10_cnn_reference_models) ====================
+Downloading: "https://download.pytorch.org/models/resnet50-11ad3fa6.pth" to /content/drive/MyDrive/Potato_Disease_Research/checkpoints/torch_cache/checkpoints/resnet50-11ad3fa6.pth
+100%|██████████| 97.8M/97.8M [00:06<00:00, 16.3MB/s]
+resnet50: starting from ImageNet weights
+resnet50 | epoch 01/12 | loss 0.3535 | selection F1 0.9900 | best epoch 1 | saved
+resnet50 | epoch 02/12 | loss 0.0366 | selection F1 0.9433 | best epoch 1 | saved
+resnet50 | epoch 03/12 | loss 0.0283 | selection F1 0.9816 | best epoch 1 | saved
+resnet50 | epoch 04/12 | loss 0.0296 | selection F1 0.9738 | best epoch 1 | saved
+resnet50: early stopping
+Downloading: "https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth" to /content/drive/MyDrive/Potato_Disease_Research/checkpoints/torch_cache/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth
+100%|██████████| 20.5M/20.5M [00:00<00:00, 112MB/s] 
+efficientnet_b0: starting from ImageNet weights
+efficientnet_b0 | epoch 01/12 | loss 0.4200 | selection F1 0.9705 | best epoch 1 | saved
+efficientnet_b0 | epoch 02/12 | loss 0.0626 | selection F1 0.9772 | best epoch 2 | saved
+efficientnet_b0 | epoch 03/12 | loss 0.0292 | selection F1 0.9883 | best epoch 3 | saved
+efficientnet_b0 | epoch 04/12 | loss 0.0280 | selection F1 0.9883 | best epoch 3 | saved
+efficientnet_b0 | epoch 05/12 | loss 0.0193 | selection F1 0.9883 | best epoch 3 | saved
+efficientnet_b0 | epoch 06/12 | loss 0.0081 | selection F1 0.9883 | best epoch 3 | saved
+efficientnet_b0: early stopping
+
+Cell 10 complete
+   architecture  best_epoch  best_selection_f1
+       resnet50           1           0.989994
+efficientnet_b0           3           0.988289
+
+==================== notebook cell 12 (11_field_evaluation) ====================
+
+Copying healthy archive locally...
+vit_base / healthy: already saved
+continued_no_aug / healthy: already saved
+uniform / healthy: already saved
+inverse_frequency / healthy: already saved
+class_only / healthy: already saved
+proposed_pair_aware / healthy: already saved
+resnet50 / healthy: already saved
+efficientnet_b0 / healthy: already saved
+healthy: all models complete
+
+vit_base / early_blight: 12288/17770 saved
+vit_base / early_blight: 16384/17770 saved
+vit_base / early_blight: 17770/17770 saved
+continued_no_aug / early_blight: 4096/17770 saved
+continued_no_aug / early_blight: 8192/17770 saved
+continued_no_aug / early_blight: 12288/17770 saved
+continued_no_aug / early_blight: 16384/17770 saved
+continued_no_aug / early_blight: 17770/17770 saved
+uniform / early_blight: 4096/17770 saved
+uniform / early_blight: 8192/17770 saved
+uniform / early_blight: 12288/17770 saved
+uniform / early_blight: 16384/17770 saved
+uniform / early_blight: 17770/17770 saved
+inverse_frequency / early_blight: 4096/17770 saved
+inverse_frequency / early_blight: 8192/17770 saved
+inverse_frequency / early_blight: 12288/17770 saved
+inverse_frequency / early_blight: 16384/17770 saved
+inverse_frequency / early_blight: 17770/17770 saved
+class_only / early_blight: 4096/17770 saved
+class_only / early_blight: 8192/17770 saved
+class_only / early_blight: 12288/17770 saved
+class_only / early_blight: 16384/17770 saved
+class_only / early_blight: 17770/17770 saved
+proposed_pair_aware / early_blight: 4096/17770 saved
+proposed_pair_aware / early_blight: 8192/17770 saved
+proposed_pair_aware / early_blight: 12288/17770 saved
+proposed_pair_aware / early_blight: 16384/17770 saved
+proposed_pair_aware / early_blight: 17770/17770 saved
+resnet50 / early_blight: 4096/17770 saved
+resnet50 / early_blight: 8192/17770 saved
+resnet50 / early_blight: 12288/17770 saved
+resnet50 / early_blight: 16384/17770 saved
+resnet50 / early_blight: 17770/17770 saved
+efficientnet_b0 / early_blight: 4096/17770 saved
+efficientnet_b0 / early_blight: 8192/17770 saved
+efficientnet_b0 / early_blight: 12288/17770 saved
+efficientnet_b0 / early_blight: 16384/17770 saved
+efficientnet_b0 / early_blight: 17770/17770 saved
+early_blight: all models complete
+
+
+Copying late_blight archive locally...
+vit_base / late_blight: 4096/20499 saved
+vit_base / late_blight: 8192/20499 saved
+vit_base / late_blight: 12288/20499 saved
+vit_base / late_blight: 16384/20499 saved
+vit_base / late_blight: 20480/20499 saved
+vit_base / late_blight: 20499/20499 saved
+continued_no_aug / late_blight: 4096/20499 saved
+continued_no_aug / late_blight: 8192/20499 saved
+continued_no_aug / late_blight: 12288/20499 saved
+continued_no_aug / late_blight: 16384/20499 saved
+continued_no_aug / late_blight: 20480/20499 saved
+continued_no_aug / late_blight: 20499/20499 saved
+uniform / late_blight: 4096/20499 saved
+uniform / late_blight: 8192/20499 saved
+uniform / late_blight: 12288/20499 saved
+uniform / late_blight: 16384/20499 saved
+uniform / late_blight: 20480/20499 saved
+uniform / late_blight: 20499/20499 saved
+inverse_frequency / late_blight: 4096/20499 saved
+inverse_frequency / late_blight: 8192/20499 saved
+inverse_frequency / late_blight: 12288/20499 saved
+inverse_frequency / late_blight: 16384/20499 saved
+inverse_frequency / late_blight: 20480/20499 saved
+inverse_frequency / late_blight: 20499/20499 saved
+class_only / late_blight: 4096/20499 saved
+class_only / late_blight: 8192/20499 saved
+class_only / late_blight: 12288/20499 saved
+class_only / late_blight: 16384/20499 saved
+class_only / late_blight: 20480/20499 saved
+class_only / late_blight: 20499/20499 saved
+proposed_pair_aware / late_blight: 4096/20499 saved
+proposed_pair_aware / late_blight: 8192/20499 saved
+proposed_pair_aware / late_blight: 12288/20499 saved
+proposed_pair_aware / late_blight: 16384/20499 saved
+proposed_pair_aware / late_blight: 20480/20499 saved
+proposed_pair_aware / late_blight: 20499/20499 saved
+resnet50 / late_blight: 4096/20499 saved
+resnet50 / late_blight: 8192/20499 saved
+resnet50 / late_blight: 12288/20499 saved
+resnet50 / late_blight: 16384/20499 saved
+resnet50 / late_blight: 20480/20499 saved
+resnet50 / late_blight: 20499/20499 saved
+efficientnet_b0 / late_blight: 4096/20499 saved
+efficientnet_b0 / late_blight: 8192/20499 saved
+efficientnet_b0 / late_blight: 12288/20499 saved
+efficientnet_b0 / late_blight: 16384/20499 saved
+efficientnet_b0 / late_blight: 20480/20499 saved
+efficientnet_b0 / late_blight: 20499/20499 saved
+late_blight: all models complete
+
+
+CELL 11 COMPLETE — 58,707 valid field images
+              model  accuracy  macro_f1  healthy_recall  early_blight_recall  late_blight_recall
+           vit_base  0.937537  0.936793        0.970545             0.987732            0.861115
+   continued_no_aug  0.939121  0.938699        0.953469             0.990264            0.880482
+            uniform  0.947519  0.946842        0.974215             0.985312            0.888141
+  inverse_frequency  0.946497  0.945822        0.973187             0.986269            0.885409
+         class_only  0.937793  0.937310        0.957432             0.990264            0.872725
+proposed_pair_aware  0.954077  0.953488        0.968930             0.970231            0.925265
+           resnet50  0.548265  0.513065        0.215726             0.961171            0.521879
+    efficientnet_b0  0.371523  0.316766        0.680889             0.072313            0.322455
+
+==================== notebook cell 13 (12_figures_and_tables) ====================
+Saved figure: 01_framework
+Saved figure: 02_dataset_counts
+Saved figure: 03_augmentation_budget
+Saved figure: 04_internal_vs_field
+Saved figure: 05_field_confusion_matrices
+Saved figure: 06_field_class_recall
+Saved figure: 07_paired_macro_f1_differences
+Saved figure: 08_paired_error_changes
+Saved figure: 09_field_calibration
+Saved figure: 10_field_error_examples
+Saved figure: 11_training_histories
+
+CELL 12 COMPLETE
+
+Primary and supporting paired comparisons:
+                             comparison  delta_macro_f1  ci_95_low  ci_95_high  bootstrap_replicates                                  method
+       proposed_pair_aware - class_only        0.016178   0.014725    0.017563                  3000 paired class-stratified image bootstrap
+          proposed_pair_aware - uniform        0.006646   0.005542    0.007774                  3000 paired class-stratified image bootstrap
+proposed_pair_aware - inverse_frequency        0.007666   0.006534    0.008866                  3000 paired class-stratified image bootstrap
+ proposed_pair_aware - continued_no_aug        0.014789   0.013422    0.016125                  3000 paired class-stratified image bootstrap
+         proposed_pair_aware - vit_base        0.016695   0.015335    0.018108                  3000 paired class-stratified image bootstrap
+
+Field image quality: {'original_image_entries': 58709, 'valid_evaluated_images': 58707, 'unreadable_excluded': 2, 'tolerant_decode_recovered': 2, 'unreadable_by_class': {'healthy': 0, 'early_blight': 2, 'late_blight': 0}, 'evaluation_uses_same_valid_images_for_all_models': True}
+
+Figures saved: /content/drive/MyDrive/Potato_Disease_Research/graphs/paper_figures
+ZIP size: 13.6 MB
+
+==================== notebook cell 14 (m01_preflight_checks) ====================
+Mounted at /content/drive
+PROJECT: /content/drive/MyDrive/Potato_Disease_Research
+OK — PlantVillage archive
+OK — PlantVillage split
+OK — Valid field manifest
+OK — Corrected augmentation plan
+OK — Original baseline
+
+PlantVillage split counts:
+label      healthy  early_blight  late_blight
+split                                        
+train           96           616          584
+feedback        24           144          156
+selection       16            96          104
+test            16           144          156
+
+Field counts: {'late_blight': 20499, 'healthy': 20438, 'early_blight': 17770}
+healthy.zip: 2.73 GB
+earlyblt.zip: 2.00 GB
+lateblt.zip: 2.44 GB
+
+PyTorch: 2.11.0+cu130
+Torchvision: 0.26.0+cu130
+GPU: Tesla T4
+Runtime free disk: 75.42 GB
+Note: runtime free disk does not measure Google Drive quota.
+
+Existing multi-seed folder: True
+M1 checks passed — existing results preserved.
+
+==================== notebook cell 15 (m02_freeze_experiment_plan) ====================
+Existing identical plan found — preserved.
+
+M2 COMPLETE
+Seeds: [42, 123, 2026]
+Models/arms per seed: 7
+Plan: /content/drive/MyDrive/Potato_Disease_Research/multiseed/experiment_plan.json
+Original checkpoints/results preserved.
+Training has not started.
+
+==================== notebook cell 16 (m03_baseline_seed_42) ====================
+Seed 42: already complete; best epoch 1, selection F1 1.0000
+
+==================== notebook cell 17 (m04_baseline_seed_123) ====================
+Seed 123: independent ImageNet initialization
+Seed 123 | epoch 01/12 | loss 0.0905 | selection F1 0.9666 | best 1 | saved
+Seed 123 | epoch 02/12 | loss 0.0063 | selection F1 0.9849 | best 2 | saved
+Seed 123 | epoch 03/12 | loss 0.0060 | selection F1 0.9849 | best 2 | saved
+Seed 123 | epoch 04/12 | loss 0.0001 | selection F1 0.9849 | best 2 | saved
+Seed 123 | epoch 05/12 | loss 0.0000 | selection F1 0.9849 | best 2 | saved
+
+M3 COMPLETE — seed 123
+Best epoch: 2
+Best selection macro-F1: 0.9849356282275443
+Checkpoint: /content/drive/MyDrive/Potato_Disease_Research/multiseed/seed_123/checkpoints/vit_base/best.pt
+
+==================== notebook cell 18 (m05_baseline_seed_2026) ====================
+Seed 2026: independent ImageNet initialization
+Seed 2026 | epoch 01/12 | loss 0.0712 | selection F1 0.9272 | best 1 | saved
+Seed 2026 | epoch 02/12 | loss 0.0002 | selection F1 0.9849 | best 2 | saved
+Seed 2026 | epoch 03/12 | loss 0.0001 | selection F1 0.9849 | best 2 | saved
+Seed 2026 | epoch 04/12 | loss 0.0001 | selection F1 0.9849 | best 2 | saved
+Seed 2026 | epoch 05/12 | loss 0.0000 | selection F1 0.9849 | best 2 | saved
+
+M3 COMPLETE — seed 2026
+Best epoch: 2
+Best selection macro-F1: 0.9849356282275443
+Checkpoint: /content/drive/MyDrive/Potato_Disease_Research/multiseed/seed_2026/checkpoints/vit_base/best.pt
+
+==================== notebook cell 19 (m06_feedback_allocation_per_seed) ====================
+Confusion matrix: [[24, 0, 0], [0, 143, 1], [3, 0, 153]]
+Scores: {'healthy': 0.0, 'early_blight': 0.006944444444444444, 'late_blight': 0.019230769230769232}
+Partners: {'healthy': None, 'early_blight': 'late_blight', 'late_blight': 'healthy'}
+Allocation: {'healthy': 0, 'early_blight': 102, 'late_blight': 282}
+Eligible: True
+Confusion matrix: [[24, 0, 0], [0, 144, 0], [1, 0, 155]]
+Scores: {'healthy': 0.0, 'early_blight': 0.0, 'late_blight': 0.00641025641025641}
+Partners: {'healthy': None, 'early_blight': None, 'late_blight': 'healthy'}
+Allocation: {'healthy': 0, 'early_blight': 0, 'late_blight': 384}
+Eligible: True
+Confusion matrix: [[24, 0, 0], [0, 144, 0], [1, 0, 155]]
+Scores: {'healthy': 0.0, 'early_blight': 0.0, 'late_blight': 0.00641025641025641}
+Partners: {'healthy': None, 'early_blight': None, 'late_blight': 'healthy'}
+Allocation: {'healthy': 0, 'early_blight': 0, 'late_blight': 384}
+Eligible: True
+
+M6 COMPLETE
+ seed  healthy  early_blight  late_blight  eligible
+   42        0           102          282      True
+  123        0             0          384      True
+ 2026        0             0          384      True
+Feedback plans saved. Refinement has not started.
+
+==================== notebook cell 20 (m07_pair_margins_and_manifests) ====================
+Seed 42: margins and six manifests saved.
+Seed 123: margins and six manifests saved.
+Seed 2026: margins and six manifests saved.
+
+M7 COMPLETE
+ seed                 arm  manifest_rows  rows_per_epoch  variants  healthy_variants  early_blight_variants  late_blight_variants  healthy_sources  early_blight_sources  late_blight_sources
+   42    continued_no_aug           1296            1680         0                 0                      0                     0                0                     0                    0
+   42             uniform           1680            1680       384               128                    128                   128               96                   128                  128
+   42   inverse_frequency           1680            1680       384               291                     45                    48               96                    45                   48
+   42          class_only           1680            1680       384                 0                    102                   282                0                   102                  282
+   42 proposed_pair_aware           1680            1680       384                 0                    102                   282                0                   102                  146
+   42 random_pool_matched           1680            1680       384                 0                    102                   282                0                   102                  146
+  123    continued_no_aug           1296            1680         0                 0                      0                     0                0                     0                    0
+  123             uniform           1680            1680       384               128                    128                   128               96                   128                  128
+  123   inverse_frequency           1680            1680       384               291                     45                    48               96                    45                   48
+  123          class_only           1680            1680       384                 0                      0                   384                0                     0                  384
+  123 proposed_pair_aware           1680            1680       384                 0                      0                   384                0                     0                  146
+  123 random_pool_matched           1680            1680       384                 0                      0                   384                0                     0                  146
+ 2026    continued_no_aug           1296            1680         0                 0                      0                     0                0                     0                    0
+ 2026             uniform           1680            1680       384               128                    128                   128               96                   128                  128
+ 2026   inverse_frequency           1680            1680       384               291                     45                    48               96                    45                   48
+ 2026          class_only           1680            1680       384                 0                      0                   384                0                     0                  384
+ 2026 proposed_pair_aware           1680            1680       384                 0                      0                   384                0                     0                  146
+ 2026 random_pool_matched           1680            1680       384                 0                      0                   384                0                     0                  146
+No test/field evaluation or refinement performed.
+
+==================== notebook cell 21 (m08_refinement_seed_42) ====================
+
+42 / continued_no_aug: starting refinement
+42 / continued_no_aug | epoch 1/5 | loss 0.0001 | selection F1 1.0000 | saved
+42 / continued_no_aug | epoch 2/5 | loss 0.0000 | selection F1 1.0000 | saved
+42 / continued_no_aug | epoch 3/5 | loss 0.0000 | selection F1 1.0000 | saved
+
+42 / uniform: starting refinement
+42 / uniform | epoch 1/5 | loss 0.0010 | selection F1 1.0000 | saved
+42 / uniform | epoch 2/5 | loss 0.0000 | selection F1 1.0000 | saved
+42 / uniform | epoch 3/5 | loss 0.0000 | selection F1 1.0000 | saved
+
+42 / inverse_frequency: starting refinement
+42 / inverse_frequency | epoch 1/5 | loss 0.0004 | selection F1 1.0000 | saved
+42 / inverse_frequency | epoch 2/5 | loss 0.0000 | selection F1 1.0000 | saved
+42 / inverse_frequency | epoch 3/5 | loss 0.0000 | selection F1 1.0000 | saved
+
+42 / class_only: starting refinement
+42 / class_only | epoch 1/5 | loss 0.0001 | selection F1 1.0000 | saved
+42 / class_only | epoch 2/5 | loss 0.0000 | selection F1 1.0000 | saved
+42 / class_only | epoch 3/5 | loss 0.0000 | selection F1 1.0000 | saved
+
+42 / proposed_pair_aware: starting refinement
+42 / proposed_pair_aware | epoch 1/5 | loss 0.0011 | selection F1 0.9967 | saved
+42 / proposed_pair_aware | epoch 2/5 | loss 0.0001 | selection F1 1.0000 | saved
+42 / proposed_pair_aware | epoch 3/5 | loss 0.0000 | selection F1 1.0000 | saved
+42 / proposed_pair_aware | epoch 4/5 | loss 0.0000 | selection F1 1.0000 | saved
+
+42 / random_pool_matched: starting refinement
+42 / random_pool_matched | epoch 1/5 | loss 0.0001 | selection F1 1.0000 | saved
+42 / random_pool_matched | epoch 2/5 | loss 0.0000 | selection F1 1.0000 | saved
+42 / random_pool_matched | epoch 3/5 | loss 0.0000 | selection F1 1.0000 | saved
+
+REFINEMENT COMPLETE — seed 42
+ seed                 arm  best_epoch  selection_macro_f1
+   42    continued_no_aug           1                 1.0
+   42             uniform           1                 1.0
+   42   inverse_frequency           1                 1.0
+   42          class_only           1                 1.0
+   42 proposed_pair_aware           2                 1.0
+   42 random_pool_matched           1                 1.0
+
+==================== notebook cell 22 (m09_refinement_seed_123) ====================
+
+123 / continued_no_aug: starting refinement
+123 / continued_no_aug | epoch 1/5 | loss 0.0000 | selection F1 0.9849 | saved
+123 / continued_no_aug | epoch 2/5 | loss 0.0000 | selection F1 0.9849 | saved
+123 / continued_no_aug | epoch 3/5 | loss 0.0000 | selection F1 0.9849 | saved
+
+123 / uniform: starting refinement
+123 / uniform | epoch 1/5 | loss 0.0002 | selection F1 0.9883 | saved
+123 / uniform | epoch 2/5 | loss 0.0000 | selection F1 0.9883 | saved
+123 / uniform | epoch 3/5 | loss 0.0000 | selection F1 0.9883 | saved
+
+123 / inverse_frequency: starting refinement
+123 / inverse_frequency | epoch 1/5 | loss 0.0001 | selection F1 0.9883 | saved
+123 / inverse_frequency | epoch 2/5 | loss 0.0000 | selection F1 0.9883 | saved
+123 / inverse_frequency | epoch 3/5 | loss 0.0000 | selection F1 0.9883 | saved
+
+123 / class_only: starting refinement
+123 / class_only | epoch 1/5 | loss 0.0000 | selection F1 0.9883 | saved
+123 / class_only | epoch 2/5 | loss 0.0000 | selection F1 0.9883 | saved
+123 / class_only | epoch 3/5 | loss 0.0000 | selection F1 0.9883 | saved
+
+123 / proposed_pair_aware: starting refinement
+123 / proposed_pair_aware | epoch 1/5 | loss 0.0001 | selection F1 0.9883 | saved
+123 / proposed_pair_aware | epoch 2/5 | loss 0.0000 | selection F1 0.9883 | saved
+123 / proposed_pair_aware | epoch 3/5 | loss 0.0000 | selection F1 0.9883 | saved
+
+123 / random_pool_matched: starting refinement
+123 / random_pool_matched | epoch 1/5 | loss 0.0001 | selection F1 0.9883 | saved
+123 / random_pool_matched | epoch 2/5 | loss 0.0000 | selection F1 0.9883 | saved
+123 / random_pool_matched | epoch 3/5 | loss 0.0000 | selection F1 0.9883 | saved
+
+REFINEMENT COMPLETE — seed 123
+ seed                 arm  best_epoch  selection_macro_f1
+  123    continued_no_aug           1            0.984936
+  123             uniform           1            0.988289
+  123   inverse_frequency           1            0.988289
+  123          class_only           1            0.988289
+  123 proposed_pair_aware           1            0.988289
+  123 random_pool_matched           1            0.988289
+
+==================== notebook cell 23 (m10_refinement_seed_2026) ====================
+
+2026 / continued_no_aug: starting refinement
+2026 / continued_no_aug | epoch 1/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / continued_no_aug | epoch 2/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / continued_no_aug | epoch 3/5 | loss 0.0000 | selection F1 0.9849 | saved
+
+2026 / uniform: starting refinement
+2026 / uniform | epoch 1/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / uniform | epoch 2/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / uniform | epoch 3/5 | loss 0.0000 | selection F1 0.9849 | saved
+
+2026 / inverse_frequency: starting refinement
+2026 / inverse_frequency | epoch 1/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / inverse_frequency | epoch 2/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / inverse_frequency | epoch 3/5 | loss 0.0000 | selection F1 0.9849 | saved
+
+2026 / class_only: starting refinement
+2026 / class_only | epoch 1/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / class_only | epoch 2/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / class_only | epoch 3/5 | loss 0.0000 | selection F1 0.9849 | saved
+
+2026 / proposed_pair_aware: starting refinement
+2026 / proposed_pair_aware | epoch 1/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / proposed_pair_aware | epoch 2/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / proposed_pair_aware | epoch 3/5 | loss 0.0000 | selection F1 0.9849 | saved
+
+2026 / random_pool_matched: starting refinement
+2026 / random_pool_matched | epoch 1/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / random_pool_matched | epoch 2/5 | loss 0.0000 | selection F1 0.9849 | saved
+2026 / random_pool_matched | epoch 3/5 | loss 0.0000 | selection F1 0.9849 | saved
+
+REFINEMENT COMPLETE — seed 2026
+ seed                 arm  best_epoch  selection_macro_f1
+ 2026    continued_no_aug           1            0.984936
+ 2026             uniform           1            0.984936
+ 2026   inverse_frequency           1            0.984936
+ 2026          class_only           1            0.984936
+ 2026 proposed_pair_aware           1            0.984936
+ 2026 random_pool_matched           1            0.984936
+
+==================== notebook cell 24 (m11_verify_and_freeze_models) ====================
+Verified: seed 42 / vit_base
+Verified: seed 42 / continued_no_aug
+Verified: seed 42 / uniform
+Verified: seed 42 / inverse_frequency
+Verified: seed 42 / class_only
+Verified: seed 42 / proposed_pair_aware
+Verified: seed 42 / random_pool_matched
+Verified: seed 123 / vit_base
+Verified: seed 123 / continued_no_aug
+Verified: seed 123 / uniform
+Verified: seed 123 / inverse_frequency
+Verified: seed 123 / class_only
+Verified: seed 123 / proposed_pair_aware
+Verified: seed 123 / random_pool_matched
+Verified: seed 2026 / vit_base
+Verified: seed 2026 / continued_no_aug
+Verified: seed 2026 / uniform
+Verified: seed 2026 / inverse_frequency
+Verified: seed 2026 / class_only
+Verified: seed 2026 / proposed_pair_aware
+Verified: seed 2026 / random_pool_matched
+
+M11 COMPLETE — 21 models verified and hashes frozen
+ seed                 arm  best_epoch  selection_macro_f1
+   42            vit_base           1            1.000000
+   42    continued_no_aug           1            1.000000
+   42             uniform           1            1.000000
+   42   inverse_frequency           1            1.000000
+   42          class_only           1            1.000000
+   42 proposed_pair_aware           2            1.000000
+   42 random_pool_matched           1            1.000000
+  123            vit_base           2            0.984936
+  123    continued_no_aug           1            0.984936
+  123             uniform           1            0.988289
+  123   inverse_frequency           1            0.988289
+  123          class_only           1            0.988289
+  123 proposed_pair_aware           1            0.988289
+  123 random_pool_matched           1            0.988289
+ 2026            vit_base           2            0.984936
+ 2026    continued_no_aug           1            0.984936
+ 2026             uniform           1            0.984936
+ 2026   inverse_frequency           1            0.984936
+ 2026          class_only           1            0.984936
+ 2026 proposed_pair_aware           1            0.984936
+ 2026 random_pool_matched           1            0.984936
+No internal-test or field evaluation performed.
+
+==================== notebook cell 25 (m12_internal_test_evaluation) ====================
+42 / vit_base: 316/316 saved
+42 / continued_no_aug: 316/316 saved
+42 / uniform: 316/316 saved
+42 / inverse_frequency: 316/316 saved
+42 / class_only: 316/316 saved
+42 / proposed_pair_aware: 316/316 saved
+42 / random_pool_matched: 316/316 saved
+123 / vit_base: 316/316 saved
+123 / continued_no_aug: 316/316 saved
+123 / uniform: 316/316 saved
+123 / inverse_frequency: 316/316 saved
+123 / class_only: 316/316 saved
+123 / proposed_pair_aware: 316/316 saved
+123 / random_pool_matched: 316/316 saved
+2026 / vit_base: 316/316 saved
+2026 / continued_no_aug: 316/316 saved
+2026 / uniform: 316/316 saved
+2026 / inverse_frequency: 316/316 saved
+2026 / class_only: 316/316 saved
+2026 / proposed_pair_aware: 316/316 saved
+2026 / random_pool_matched: 316/316 saved
+
+M12 COMPLETE — internal test only
+ seed                 arm  accuracy  macro_f1
+   42            vit_base       1.0       1.0
+   42    continued_no_aug       1.0       1.0
+   42             uniform       1.0       1.0
+   42   inverse_frequency       1.0       1.0
+   42          class_only       1.0       1.0
+   42 proposed_pair_aware       1.0       1.0
+   42 random_pool_matched       1.0       1.0
+  123            vit_base       1.0       1.0
+  123    continued_no_aug       1.0       1.0
+  123             uniform       1.0       1.0
+  123   inverse_frequency       1.0       1.0
+  123          class_only       1.0       1.0
+  123 proposed_pair_aware       1.0       1.0
+  123 random_pool_matched       1.0       1.0
+ 2026            vit_base       1.0       1.0
+ 2026    continued_no_aug       1.0       1.0
+ 2026             uniform       1.0       1.0
+ 2026   inverse_frequency       1.0       1.0
+ 2026          class_only       1.0       1.0
+ 2026 proposed_pair_aware       1.0       1.0
+ 2026 random_pool_matched       1.0       1.0
+Saved: /content/drive/MyDrive/Potato_Disease_Research/multiseed/results/internal_test_metrics.csv
+Field evaluation has not started.
+
+==================== notebook cell 27 (m14_recover_and_run_all) ====================
+Mounted at /content/drive
+GPU: Tesla T4
+Recovery: compact completed weights -> Drive; large optimizer state -> runtime.
+Keep at least approximately 1.6 GB free in Drive for the reported missing models and outputs.
+Runtime disk checks do not measure your Google Drive quota.
+
+1/6: validate existing baselines and recover missing baseline
+Seed 42: already complete; best epoch 1, selection F1 1.0000
+Seed 42: completed files copied and SHA-256 checked on mounted Drive.
+Seed 123: already complete; best epoch 2, selection F1 0.9849
+Seed 123: completed files copied and SHA-256 checked on mounted Drive.
+Seed 2026: already complete; best epoch 2, selection F1 0.9849
+Seed 2026: completed files copied and SHA-256 checked on mounted Drive.
+
+2/6: validate/rebuild baseline-dependent feedback plans and manifests
+
+Seed 42: saved feedback plan found.
+Confusion matrix: [[24, 0, 0], [0, 143, 1], [3, 0, 153]]
+Scores: {'healthy': 0.0, 'early_blight': 0.006944444444444444, 'late_blight': 0.019230769230769232}
+Partners: {'healthy': None, 'early_blight': 'late_blight', 'late_blight': 'healthy'}
+Allocation: {'healthy': 0, 'early_blight': 102, 'late_blight': 282}
+Eligible: True
+
+Seed 123: saved feedback plan found.
+Confusion matrix: [[24, 0, 0], [0, 144, 0], [1, 0, 155]]
+Scores: {'healthy': 0.0, 'early_blight': 0.0, 'late_blight': 0.00641025641025641}
+Partners: {'healthy': None, 'early_blight': None, 'late_blight': 'healthy'}
+Allocation: {'healthy': 0, 'early_blight': 0, 'late_blight': 384}
+Eligible: True
+
+Seed 2026: saved feedback plan found.
+Confusion matrix: [[24, 0, 0], [0, 144, 0], [1, 0, 155]]
+Scores: {'healthy': 0.0, 'early_blight': 0.0, 'late_blight': 0.00641025641025641}
+Partners: {'healthy': None, 'early_blight': None, 'late_blight': 'healthy'}
+Allocation: {'healthy': 0, 'early_blight': 0, 'late_blight': 384}
+Eligible: True
+
+M6 COMPLETE
+ seed  healthy  early_blight  late_blight  eligible
+   42        0           102          282      True
+  123        0             0          384      True
+ 2026        0             0          384      True
+Feedback plans saved. Refinement has not started.
+Seed 42: validated saved manifests — skipped.
+Seed 123: validated saved manifests — skipped.
+Seed 2026: validated saved manifests — skipped.
+
+M7 COMPLETE
+ seed                 arm  manifest_rows  rows_per_epoch  variants  healthy_variants  early_blight_variants  late_blight_variants  healthy_sources  early_blight_sources  late_blight_sources
+   42    continued_no_aug           1296            1680         0                 0                      0                     0                0                     0                    0
+   42             uniform           1680            1680       384               128                    128                   128               96                   128                  128
+   42   inverse_frequency           1680            1680       384               291                     45                    48               96                    45                   48
+   42          class_only           1680            1680       384                 0                    102                   282                0                   102                  282
+   42 proposed_pair_aware           1680            1680       384                 0                    102                   282                0                   102                  146
+   42 random_pool_matched           1680            1680       384                 0                    102                   282                0                   102                  146
+  123    continued_no_aug           1296            1680         0                 0                      0                     0                0                     0                    0
+  123             uniform           1680            1680       384               128                    128                   128               96                   128                  128
+  123   inverse_frequency           1680            1680       384               291                     45                    48               96                    45                   48
+  123          class_only           1680            1680       384                 0                      0                   384                0                     0                  384
+  123 proposed_pair_aware           1680            1680       384                 0                      0                   384                0                     0                  146
+  123 random_pool_matched           1680            1680       384                 0                      0                   384                0                     0                  146
+ 2026    continued_no_aug           1296            1680         0                 0                      0                     0                0                     0                    0
+ 2026             uniform           1680            1680       384               128                    128                   128               96                   128                  128
+ 2026   inverse_frequency           1680            1680       384               291                     45                    48               96                    45                   48
+ 2026          class_only           1680            1680       384                 0                      0                   384                0                     0                  384
+ 2026 proposed_pair_aware           1680            1680       384                 0                      0                   384                0                     0                  146
+ 2026 random_pool_matched           1680            1680       384                 0                      0                   384                0                     0                  146
+No test/field evaluation or refinement performed.
+Seed 42: completed files copied and SHA-256 checked on mounted Drive.
+Seed 123: completed files copied and SHA-256 checked on mounted Drive.
+Seed 2026: completed files copied and SHA-256 checked on mounted Drive.
+
+3/6: recover missing refinement checkpoints; preserve existing verified runs
+42 / continued_no_aug: already complete; best F1 1.0000
+42 / uniform: already complete; best F1 1.0000
+42 / inverse_frequency: already complete; best F1 1.0000
+42 / class_only: already complete; best F1 1.0000
+42 / proposed_pair_aware: already complete; best F1 1.0000
+42 / random_pool_matched: already complete; best F1 1.0000
+
+REFINEMENT COMPLETE — seed 42
+ seed                 arm  best_epoch  selection_macro_f1
+   42    continued_no_aug           1                 1.0
+   42             uniform           1                 1.0
+   42   inverse_frequency           1                 1.0
+   42          class_only           1                 1.0
+   42 proposed_pair_aware           2                 1.0
+   42 random_pool_matched           1                 1.0
+Seed 42: completed files copied and SHA-256 checked on mounted Drive.
+123 / continued_no_aug: already complete; best F1 0.9849
+123 / uniform: already complete; best F1 0.9883
+123 / inverse_frequency: already complete; best F1 0.9883
+123 / class_only: already complete; best F1 0.9883
+123 / proposed_pair_aware: already complete; best F1 0.9883
+123 / random_pool_matched: already complete; best F1 0.9883
+
+REFINEMENT COMPLETE — seed 123
+ seed                 arm  best_epoch  selection_macro_f1
+  123    continued_no_aug           1            0.984936
+  123             uniform           1            0.988289
+  123   inverse_frequency           1            0.988289
+  123          class_only           1            0.988289
+  123 proposed_pair_aware           1            0.988289
+  123 random_pool_matched           1            0.988289
+Seed 123: completed files copied and SHA-256 checked on mounted Drive.
+2026 / continued_no_aug: already complete; best F1 0.9849
+2026 / uniform: already complete; best F1 0.9849
+2026 / inverse_frequency: already complete; best F1 0.9849
+2026 / class_only: already complete; best F1 0.9849
+2026 / proposed_pair_aware: already complete; best F1 0.9849
+2026 / random_pool_matched: already complete; best F1 0.9849
+
+REFINEMENT COMPLETE — seed 2026
+ seed                 arm  best_epoch  selection_macro_f1
+ 2026    continued_no_aug           1            0.984936
+ 2026             uniform           1            0.984936
+ 2026   inverse_frequency           1            0.984936
+ 2026          class_only           1            0.984936
+ 2026 proposed_pair_aware           1            0.984936
+ 2026 random_pool_matched           1            0.984936
+Seed 2026: completed files copied and SHA-256 checked on mounted Drive.
+
+4/6: verify all 21 complete models and freeze checkpoint hashes
+Verified: seed 42 / vit_base
+Verified: seed 42 / continued_no_aug
+Verified: seed 42 / uniform
+Verified: seed 42 / inverse_frequency
+Verified: seed 42 / class_only
+Verified: seed 42 / proposed_pair_aware
+Verified: seed 42 / random_pool_matched
+Verified: seed 123 / vit_base
+Verified: seed 123 / continued_no_aug
+Verified: seed 123 / uniform
+Verified: seed 123 / inverse_frequency
+Verified: seed 123 / class_only
+Verified: seed 123 / proposed_pair_aware
+Verified: seed 123 / random_pool_matched
+Verified: seed 2026 / vit_base
+Verified: seed 2026 / continued_no_aug
+Verified: seed 2026 / uniform
+Verified: seed 2026 / inverse_frequency
+Verified: seed 2026 / class_only
+Verified: seed 2026 / proposed_pair_aware
+Verified: seed 2026 / random_pool_matched
+
+Existing identical freeze record preserved.
+
+M11 COMPLETE — 21 models verified and hashes frozen
+ seed                 arm  best_epoch  selection_macro_f1
+   42            vit_base           1            1.000000
+   42    continued_no_aug           1            1.000000
+   42             uniform           1            1.000000
+   42   inverse_frequency           1            1.000000
+   42          class_only           1            1.000000
+   42 proposed_pair_aware           2            1.000000
+   42 random_pool_matched           1            1.000000
+  123            vit_base           2            0.984936
+  123    continued_no_aug           1            0.984936
+  123             uniform           1            0.988289
+  123   inverse_frequency           1            0.988289
+  123          class_only           1            0.988289
+  123 proposed_pair_aware           1            0.988289
+  123 random_pool_matched           1            0.988289
+ 2026            vit_base           2            0.984936
+ 2026    continued_no_aug           1            0.984936
+ 2026             uniform           1            0.984936
+ 2026   inverse_frequency           1            0.984936
+ 2026          class_only           1            0.984936
+ 2026 proposed_pair_aware           1            0.984936
+ 2026 random_pool_matched           1            0.984936
+No internal-test or field evaluation performed.
+Flushing Drive writes before evaluation...
+Mounted at /content/drive
+Drive remount verification passed.
+
+5/6: internal test; existing valid predictions are reused
+42 / vit_base: already saved
+42 / continued_no_aug: already saved
+42 / uniform: already saved
+42 / inverse_frequency: already saved
+42 / class_only: already saved
+42 / proposed_pair_aware: already saved
+42 / random_pool_matched: already saved
+123 / vit_base: already saved
+123 / continued_no_aug: already saved
+123 / uniform: already saved
+123 / inverse_frequency: already saved
+123 / class_only: already saved
+123 / proposed_pair_aware: already saved
+123 / random_pool_matched: already saved
+2026 / vit_base: already saved
+2026 / continued_no_aug: already saved
+2026 / uniform: already saved
+2026 / inverse_frequency: already saved
+2026 / class_only: already saved
+2026 / proposed_pair_aware: already saved
+2026 / random_pool_matched: already saved
+
+M12 COMPLETE — internal test only
+ seed                 arm  accuracy  macro_f1
+   42            vit_base       1.0       1.0
+   42    continued_no_aug       1.0       1.0
+   42             uniform       1.0       1.0
+   42   inverse_frequency       1.0       1.0
+   42          class_only       1.0       1.0
+   42 proposed_pair_aware       1.0       1.0
+   42 random_pool_matched       1.0       1.0
+  123            vit_base       1.0       1.0
+  123    continued_no_aug       1.0       1.0
+  123             uniform       1.0       1.0
+  123   inverse_frequency       1.0       1.0
+  123          class_only       1.0       1.0
+  123 proposed_pair_aware       1.0       1.0
+  123 random_pool_matched       1.0       1.0
+ 2026            vit_base       1.0       1.0
+ 2026    continued_no_aug       1.0       1.0
+ 2026             uniform       1.0       1.0
+ 2026   inverse_frequency       1.0       1.0
+ 2026          class_only       1.0       1.0
+ 2026 proposed_pair_aware       1.0       1.0
+ 2026 random_pool_matched       1.0       1.0
+Saved: /content/drive/MyDrive/Potato_Disease_Research/multiseed/results/internal_test_metrics.csv
+Field evaluation has not started.
+
+6/6: field evaluation, summaries, figures and downloadable ZIP
+Verifying frozen checkpoints...
+All 21 frozen models verified.
+
+healthy: all 21 models already saved.
+
+Copying and verifying earlyblt.zip...
+42 / vit_base / early_blight: already saved
+42 / continued_no_aug / early_blight: already saved
+42 / uniform / early_blight: already saved
+42 / inverse_frequency / early_blight: already saved
+42 / class_only / early_blight: 4096/17770 saved
+42 / class_only / early_blight: 6144/17770 saved
+42 / class_only / early_blight: 8192/17770 saved
+42 / class_only / early_blight: 10240/17770 saved
+42 / class_only / early_blight: 12288/17770 saved
+42 / class_only / early_blight: 14336/17770 saved
+42 / class_only / early_blight: 16384/17770 saved
+42 / class_only / early_blight: 17770/17770 saved
+42 / proposed_pair_aware / early_blight: 2048/17770 saved
+42 / proposed_pair_aware / early_blight: 4096/17770 saved
+42 / proposed_pair_aware / early_blight: 6144/17770 saved
+42 / proposed_pair_aware / early_blight: 8192/17770 saved
+42 / proposed_pair_aware / early_blight: 10240/17770 saved
+42 / proposed_pair_aware / early_blight: 12288/17770 saved
+42 / proposed_pair_aware / early_blight: 14336/17770 saved
+42 / proposed_pair_aware / early_blight: 16384/17770 saved
+42 / proposed_pair_aware / early_blight: 17770/17770 saved
+42 / random_pool_matched / early_blight: 2048/17770 saved
+42 / random_pool_matched / early_blight: 4096/17770 saved
+42 / random_pool_matched / early_blight: 6144/17770 saved
+42 / random_pool_matched / early_blight: 8192/17770 saved
+42 / random_pool_matched / early_blight: 10240/17770 saved
+42 / random_pool_matched / early_blight: 12288/17770 saved
+42 / random_pool_matched / early_blight: 14336/17770 saved
+42 / random_pool_matched / early_blight: 16384/17770 saved
+42 / random_pool_matched / early_blight: 17770/17770 saved
+123 / vit_base / early_blight: 2048/17770 saved
+123 / vit_base / early_blight: 4096/17770 saved
+123 / vit_base / early_blight: 6144/17770 saved
+123 / vit_base / early_blight: 8192/17770 saved
+123 / vit_base / early_blight: 10240/17770 saved
+123 / vit_base / early_blight: 12288/17770 saved
+123 / vit_base / early_blight: 14336/17770 saved
+123 / vit_base / early_blight: 16384/17770 saved
+123 / vit_base / early_blight: 17770/17770 saved
+123 / continued_no_aug / early_blight: 2048/17770 saved
+123 / continued_no_aug / early_blight: 4096/17770 saved
+123 / continued_no_aug / early_blight: 6144/17770 saved
+123 / continued_no_aug / early_blight: 8192/17770 saved
+123 / continued_no_aug / early_blight: 10240/17770 saved
+123 / continued_no_aug / early_blight: 12288/17770 saved
+123 / continued_no_aug / early_blight: 14336/17770 saved
+123 / continued_no_aug / early_blight: 16384/17770 saved
+123 / continued_no_aug / early_blight: 17770/17770 saved
+123 / uniform / early_blight: 2048/17770 saved
+123 / uniform / early_blight: 4096/17770 saved
+123 / uniform / early_blight: 6144/17770 saved
+123 / uniform / early_blight: 8192/17770 saved
+123 / uniform / early_blight: 10240/17770 saved
+123 / uniform / early_blight: 12288/17770 saved
+123 / uniform / early_blight: 14336/17770 saved
+123 / uniform / early_blight: 16384/17770 saved
+123 / uniform / early_blight: 17770/17770 saved
+123 / inverse_frequency / early_blight: 2048/17770 saved
+123 / inverse_frequency / early_blight: 4096/17770 saved
+123 / inverse_frequency / early_blight: 6144/17770 saved
+123 / inverse_frequency / early_blight: 8192/17770 saved
+123 / inverse_frequency / early_blight: 10240/17770 saved
+123 / inverse_frequency / early_blight: 12288/17770 saved
+123 / inverse_frequency / early_blight: 14336/17770 saved
+123 / inverse_frequency / early_blight: 16384/17770 saved
+123 / inverse_frequency / early_blight: 17770/17770 saved
+123 / class_only / early_blight: 2048/17770 saved
+123 / class_only / early_blight: 4096/17770 saved
+123 / class_only / early_blight: 6144/17770 saved
+123 / class_only / early_blight: 8192/17770 saved
+123 / class_only / early_blight: 10240/17770 saved
+123 / class_only / early_blight: 12288/17770 saved
+123 / class_only / early_blight: 14336/17770 saved
+123 / class_only / early_blight: 16384/17770 saved
+123 / class_only / early_blight: 17770/17770 saved
+123 / proposed_pair_aware / early_blight: 2048/17770 saved
+123 / proposed_pair_aware / early_blight: 4096/17770 saved
+123 / proposed_pair_aware / early_blight: 6144/17770 saved
+123 / proposed_pair_aware / early_blight: 8192/17770 saved
+123 / proposed_pair_aware / early_blight: 10240/17770 saved
+123 / proposed_pair_aware / early_blight: 12288/17770 saved
+123 / proposed_pair_aware / early_blight: 14336/17770 saved
+123 / proposed_pair_aware / early_blight: 16384/17770 saved
+123 / proposed_pair_aware / early_blight: 17770/17770 saved
+123 / random_pool_matched / early_blight: 2048/17770 saved
+123 / random_pool_matched / early_blight: 4096/17770 saved
+123 / random_pool_matched / early_blight: 6144/17770 saved
+123 / random_pool_matched / early_blight: 8192/17770 saved
+123 / random_pool_matched / early_blight: 10240/17770 saved
+123 / random_pool_matched / early_blight: 12288/17770 saved
+123 / random_pool_matched / early_blight: 14336/17770 saved
+123 / random_pool_matched / early_blight: 16384/17770 saved
+123 / random_pool_matched / early_blight: 17770/17770 saved
+2026 / vit_base / early_blight: 2048/17770 saved
+2026 / vit_base / early_blight: 4096/17770 saved
+2026 / vit_base / early_blight: 6144/17770 saved
+2026 / vit_base / early_blight: 8192/17770 saved
+2026 / vit_base / early_blight: 10240/17770 saved
+2026 / vit_base / early_blight: 12288/17770 saved
+2026 / vit_base / early_blight: 14336/17770 saved
+2026 / vit_base / early_blight: 16384/17770 saved
+2026 / vit_base / early_blight: 17770/17770 saved
+2026 / continued_no_aug / early_blight: 2048/17770 saved
+2026 / continued_no_aug / early_blight: 4096/17770 saved
+2026 / continued_no_aug / early_blight: 6144/17770 saved
+2026 / continued_no_aug / early_blight: 8192/17770 saved
+2026 / continued_no_aug / early_blight: 10240/17770 saved
+2026 / continued_no_aug / early_blight: 12288/17770 saved
+2026 / continued_no_aug / early_blight: 14336/17770 saved
+2026 / continued_no_aug / early_blight: 16384/17770 saved
+2026 / continued_no_aug / early_blight: 17770/17770 saved
+2026 / uniform / early_blight: 2048/17770 saved
+2026 / uniform / early_blight: 4096/17770 saved
+2026 / uniform / early_blight: 6144/17770 saved
+2026 / uniform / early_blight: 8192/17770 saved
+2026 / uniform / early_blight: 10240/17770 saved
+2026 / uniform / early_blight: 12288/17770 saved
+2026 / uniform / early_blight: 14336/17770 saved
+2026 / uniform / early_blight: 16384/17770 saved
+2026 / uniform / early_blight: 17770/17770 saved
+2026 / inverse_frequency / early_blight: 2048/17770 saved
+2026 / inverse_frequency / early_blight: 4096/17770 saved
+2026 / inverse_frequency / early_blight: 6144/17770 saved
+2026 / inverse_frequency / early_blight: 8192/17770 saved
+2026 / inverse_frequency / early_blight: 10240/17770 saved
+2026 / inverse_frequency / early_blight: 12288/17770 saved
+2026 / inverse_frequency / early_blight: 14336/17770 saved
+2026 / inverse_frequency / early_blight: 16384/17770 saved
+2026 / inverse_frequency / early_blight: 17770/17770 saved
+2026 / class_only / early_blight: 2048/17770 saved
+2026 / class_only / early_blight: 4096/17770 saved
+2026 / class_only / early_blight: 6144/17770 saved
+2026 / class_only / early_blight: 8192/17770 saved
+2026 / class_only / early_blight: 10240/17770 saved
+2026 / class_only / early_blight: 12288/17770 saved
+2026 / class_only / early_blight: 14336/17770 saved
+2026 / class_only / early_blight: 16384/17770 saved
+2026 / class_only / early_blight: 17770/17770 saved
+2026 / proposed_pair_aware / early_blight: 2048/17770 saved
+2026 / proposed_pair_aware / early_blight: 4096/17770 saved
+2026 / proposed_pair_aware / early_blight: 6144/17770 saved
+2026 / proposed_pair_aware / early_blight: 8192/17770 saved
+2026 / proposed_pair_aware / early_blight: 10240/17770 saved
+2026 / proposed_pair_aware / early_blight: 12288/17770 saved
+2026 / proposed_pair_aware / early_blight: 14336/17770 saved
+2026 / proposed_pair_aware / early_blight: 16384/17770 saved
+2026 / proposed_pair_aware / early_blight: 17770/17770 saved
+2026 / random_pool_matched / early_blight: 2048/17770 saved
+2026 / random_pool_matched / early_blight: 4096/17770 saved
+2026 / random_pool_matched / early_blight: 6144/17770 saved
+2026 / random_pool_matched / early_blight: 8192/17770 saved
+2026 / random_pool_matched / early_blight: 10240/17770 saved
+2026 / random_pool_matched / early_blight: 12288/17770 saved
+2026 / random_pool_matched / early_blight: 14336/17770 saved
+2026 / random_pool_matched / early_blight: 16384/17770 saved
+2026 / random_pool_matched / early_blight: 17770/17770 saved
+early_blight: all 21 models complete.
+
+Copying and verifying lateblt.zip...
+42 / vit_base / late_blight: 2048/20499 saved
+42 / vit_base / late_blight: 4096/20499 saved
+42 / vit_base / late_blight: 6144/20499 saved
+42 / vit_base / late_blight: 8192/20499 saved
+42 / vit_base / late_blight: 10240/20499 saved
+42 / vit_base / late_blight: 12288/20499 saved
+42 / vit_base / late_blight: 14336/20499 saved
+42 / vit_base / late_blight: 16384/20499 saved
+42 / vit_base / late_blight: 18432/20499 saved
+42 / vit_base / late_blight: 20480/20499 saved
+42 / vit_base / late_blight: 20499/20499 saved
+42 / continued_no_aug / late_blight: 2048/20499 saved
+42 / continued_no_aug / late_blight: 4096/20499 saved
+42 / continued_no_aug / late_blight: 6144/20499 saved
+42 / continued_no_aug / late_blight: 8192/20499 saved
+42 / continued_no_aug / late_blight: 10240/20499 saved
+42 / continued_no_aug / late_blight: 12288/20499 saved
+42 / continued_no_aug / late_blight: 14336/20499 saved
+42 / continued_no_aug / late_blight: 16384/20499 saved
+42 / continued_no_aug / late_blight: 18432/20499 saved
+42 / continued_no_aug / late_blight: 20480/20499 saved
+42 / continued_no_aug / late_blight: 20499/20499 saved
+42 / uniform / late_blight: 2048/20499 saved
+42 / uniform / late_blight: 4096/20499 saved
+42 / uniform / late_blight: 6144/20499 saved
+42 / uniform / late_blight: 8192/20499 saved
+42 / uniform / late_blight: 10240/20499 saved
+42 / uniform / late_blight: 12288/20499 saved
+42 / uniform / late_blight: 14336/20499 saved
+42 / uniform / late_blight: 16384/20499 saved
+42 / uniform / late_blight: 18432/20499 saved
+42 / uniform / late_blight: 20480/20499 saved
+42 / uniform / late_blight: 20499/20499 saved
+42 / inverse_frequency / late_blight: 2048/20499 saved
+42 / inverse_frequency / late_blight: 4096/20499 saved
+42 / inverse_frequency / late_blight: 6144/20499 saved
+42 / inverse_frequency / late_blight: 8192/20499 saved
+42 / inverse_frequency / late_blight: 10240/20499 saved
+42 / inverse_frequency / late_blight: 12288/20499 saved
+42 / inverse_frequency / late_blight: 14336/20499 saved
+42 / inverse_frequency / late_blight: 16384/20499 saved
+42 / inverse_frequency / late_blight: 18432/20499 saved
+42 / inverse_frequency / late_blight: 20480/20499 saved
+42 / inverse_frequency / late_blight: 20499/20499 saved
+42 / class_only / late_blight: 2048/20499 saved
+42 / class_only / late_blight: 4096/20499 saved
+42 / class_only / late_blight: 6144/20499 saved
+42 / class_only / late_blight: 8192/20499 saved
+42 / class_only / late_blight: 10240/20499 saved
+42 / class_only / late_blight: 12288/20499 saved
+42 / class_only / late_blight: 14336/20499 saved
+42 / class_only / late_blight: 16384/20499 saved
+42 / class_only / late_blight: 18432/20499 saved
+42 / class_only / late_blight: 20480/20499 saved
+42 / class_only / late_blight: 20499/20499 saved
+42 / proposed_pair_aware / late_blight: 2048/20499 saved
+42 / proposed_pair_aware / late_blight: 4096/20499 saved
+42 / proposed_pair_aware / late_blight: 6144/20499 saved
+42 / proposed_pair_aware / late_blight: 8192/20499 saved
+42 / proposed_pair_aware / late_blight: 10240/20499 saved
+42 / proposed_pair_aware / late_blight: 12288/20499 saved
+42 / proposed_pair_aware / late_blight: 14336/20499 saved
+42 / proposed_pair_aware / late_blight: 16384/20499 saved
+42 / proposed_pair_aware / late_blight: 18432/20499 saved
+42 / proposed_pair_aware / late_blight: 20480/20499 saved
+42 / proposed_pair_aware / late_blight: 20499/20499 saved
+42 / random_pool_matched / late_blight: 2048/20499 saved
+42 / random_pool_matched / late_blight: 4096/20499 saved
+42 / random_pool_matched / late_blight: 6144/20499 saved
+42 / random_pool_matched / late_blight: 8192/20499 saved
+42 / random_pool_matched / late_blight: 10240/20499 saved
+42 / random_pool_matched / late_blight: 12288/20499 saved
+42 / random_pool_matched / late_blight: 14336/20499 saved
+42 / random_pool_matched / late_blight: 16384/20499 saved
+42 / random_pool_matched / late_blight: 18432/20499 saved
+42 / random_pool_matched / late_blight: 20480/20499 saved
+42 / random_pool_matched / late_blight: 20499/20499 saved
+123 / vit_base / late_blight: 2048/20499 saved
+123 / vit_base / late_blight: 4096/20499 saved
+123 / vit_base / late_blight: 6144/20499 saved
+123 / vit_base / late_blight: 8192/20499 saved
+123 / vit_base / late_blight: 10240/20499 saved
+123 / vit_base / late_blight: 12288/20499 saved
+123 / vit_base / late_blight: 14336/20499 saved
+123 / vit_base / late_blight: 16384/20499 saved
+123 / vit_base / late_blight: 18432/20499 saved
+123 / vit_base / late_blight: 20480/20499 saved
+123 / vit_base / late_blight: 20499/20499 saved
+123 / continued_no_aug / late_blight: 2048/20499 saved
+123 / continued_no_aug / late_blight: 4096/20499 saved
+123 / continued_no_aug / late_blight: 6144/20499 saved
+123 / continued_no_aug / late_blight: 8192/20499 saved
+123 / continued_no_aug / late_blight: 10240/20499 saved
+123 / continued_no_aug / late_blight: 12288/20499 saved
+123 / continued_no_aug / late_blight: 14336/20499 saved
+123 / continued_no_aug / late_blight: 16384/20499 saved
+123 / continued_no_aug / late_blight: 18432/20499 saved
+123 / continued_no_aug / late_blight: 20480/20499 saved
+123 / continued_no_aug / late_blight: 20499/20499 saved
+123 / uniform / late_blight: 2048/20499 saved
+123 / uniform / late_blight: 4096/20499 saved
+123 / uniform / late_blight: 6144/20499 saved
+123 / uniform / late_blight: 8192/20499 saved
+123 / uniform / late_blight: 10240/20499 saved
+123 / uniform / late_blight: 12288/20499 saved
+123 / uniform / late_blight: 14336/20499 saved
+123 / uniform / late_blight: 16384/20499 saved
+123 / uniform / late_blight: 18432/20499 saved
+123 / uniform / late_blight: 20480/20499 saved
+123 / uniform / late_blight: 20499/20499 saved
+123 / inverse_frequency / late_blight: 2048/20499 saved
+123 / inverse_frequency / late_blight: 4096/20499 saved
+123 / inverse_frequency / late_blight: 6144/20499 saved
+123 / inverse_frequency / late_blight: 8192/20499 saved
+123 / inverse_frequency / late_blight: 10240/20499 saved
+123 / inverse_frequency / late_blight: 12288/20499 saved
+123 / inverse_frequency / late_blight: 14336/20499 saved
+123 / inverse_frequency / late_blight: 16384/20499 saved
+123 / inverse_frequency / late_blight: 18432/20499 saved
+123 / inverse_frequency / late_blight: 20480/20499 saved
+123 / inverse_frequency / late_blight: 20499/20499 saved
+123 / class_only / late_blight: 2048/20499 saved
+123 / class_only / late_blight: 4096/20499 saved
+123 / class_only / late_blight: 6144/20499 saved
+123 / class_only / late_blight: 8192/20499 saved
+123 / class_only / late_blight: 10240/20499 saved
+123 / class_only / late_blight: 12288/20499 saved
+123 / class_only / late_blight: 14336/20499 saved
+123 / class_only / late_blight: 16384/20499 saved
+123 / class_only / late_blight: 18432/20499 saved
+123 / class_only / late_blight: 20480/20499 saved
+123 / class_only / late_blight: 20499/20499 saved
+123 / proposed_pair_aware / late_blight: 2048/20499 saved
+123 / proposed_pair_aware / late_blight: 4096/20499 saved
+123 / proposed_pair_aware / late_blight: 6144/20499 saved
+123 / proposed_pair_aware / late_blight: 8192/20499 saved
+123 / proposed_pair_aware / late_blight: 10240/20499 saved
+123 / proposed_pair_aware / late_blight: 12288/20499 saved
+123 / proposed_pair_aware / late_blight: 14336/20499 saved
+123 / proposed_pair_aware / late_blight: 16384/20499 saved
+123 / proposed_pair_aware / late_blight: 18432/20499 saved
+123 / proposed_pair_aware / late_blight: 20480/20499 saved
+123 / proposed_pair_aware / late_blight: 20499/20499 saved
+123 / random_pool_matched / late_blight: 2048/20499 saved
+123 / random_pool_matched / late_blight: 4096/20499 saved
+123 / random_pool_matched / late_blight: 6144/20499 saved
+123 / random_pool_matched / late_blight: 8192/20499 saved
+123 / random_pool_matched / late_blight: 10240/20499 saved
+123 / random_pool_matched / late_blight: 12288/20499 saved
+123 / random_pool_matched / late_blight: 14336/20499 saved
+123 / random_pool_matched / late_blight: 16384/20499 saved
+123 / random_pool_matched / late_blight: 18432/20499 saved
+123 / random_pool_matched / late_blight: 20480/20499 saved
+123 / random_pool_matched / late_blight: 20499/20499 saved
+2026 / vit_base / late_blight: 2048/20499 saved
+2026 / vit_base / late_blight: 4096/20499 saved
+2026 / vit_base / late_blight: 6144/20499 saved
+2026 / vit_base / late_blight: 8192/20499 saved
+2026 / vit_base / late_blight: 10240/20499 saved
+2026 / vit_base / late_blight: 12288/20499 saved
+2026 / vit_base / late_blight: 14336/20499 saved
+2026 / vit_base / late_blight: 16384/20499 saved
+2026 / vit_base / late_blight: 18432/20499 saved
+2026 / vit_base / late_blight: 20480/20499 saved
+2026 / vit_base / late_blight: 20499/20499 saved
+2026 / continued_no_aug / late_blight: 2048/20499 saved
+2026 / continued_no_aug / late_blight: 4096/20499 saved
+2026 / continued_no_aug / late_blight: 6144/20499 saved
+2026 / continued_no_aug / late_blight: 8192/20499 saved
+2026 / continued_no_aug / late_blight: 10240/20499 saved
+2026 / continued_no_aug / late_blight: 12288/20499 saved
+2026 / continued_no_aug / late_blight: 14336/20499 saved
+2026 / continued_no_aug / late_blight: 16384/20499 saved
+2026 / continued_no_aug / late_blight: 18432/20499 saved
+2026 / continued_no_aug / late_blight: 20480/20499 saved
+2026 / continued_no_aug / late_blight: 20499/20499 saved
+2026 / uniform / late_blight: 2048/20499 saved
+2026 / uniform / late_blight: 4096/20499 saved
+2026 / uniform / late_blight: 6144/20499 saved
+2026 / uniform / late_blight: 8192/20499 saved
+2026 / uniform / late_blight: 10240/20499 saved
+2026 / uniform / late_blight: 12288/20499 saved
+2026 / uniform / late_blight: 14336/20499 saved
+2026 / uniform / late_blight: 16384/20499 saved
+2026 / uniform / late_blight: 18432/20499 saved
+2026 / uniform / late_blight: 20480/20499 saved
+2026 / uniform / late_blight: 20499/20499 saved
+2026 / inverse_frequency / late_blight: 2048/20499 saved
+2026 / inverse_frequency / late_blight: 4096/20499 saved
+2026 / inverse_frequency / late_blight: 6144/20499 saved
+2026 / inverse_frequency / late_blight: 8192/20499 saved
+2026 / inverse_frequency / late_blight: 10240/20499 saved
+2026 / inverse_frequency / late_blight: 12288/20499 saved
+2026 / inverse_frequency / late_blight: 14336/20499 saved
+2026 / inverse_frequency / late_blight: 16384/20499 saved
+2026 / inverse_frequency / late_blight: 18432/20499 saved
+2026 / inverse_frequency / late_blight: 20480/20499 saved
+2026 / inverse_frequency / late_blight: 20499/20499 saved
+2026 / class_only / late_blight: 2048/20499 saved
+2026 / class_only / late_blight: 4096/20499 saved
+2026 / class_only / late_blight: 6144/20499 saved
+2026 / class_only / late_blight: 8192/20499 saved
+2026 / class_only / late_blight: 10240/20499 saved
+2026 / class_only / late_blight: 12288/20499 saved
+2026 / class_only / late_blight: 14336/20499 saved
+2026 / class_only / late_blight: 16384/20499 saved
+2026 / class_only / late_blight: 18432/20499 saved
+2026 / class_only / late_blight: 20480/20499 saved
+2026 / class_only / late_blight: 20499/20499 saved
+2026 / proposed_pair_aware / late_blight: 2048/20499 saved
+2026 / proposed_pair_aware / late_blight: 4096/20499 saved
+2026 / proposed_pair_aware / late_blight: 6144/20499 saved
+2026 / proposed_pair_aware / late_blight: 8192/20499 saved
+2026 / proposed_pair_aware / late_blight: 10240/20499 saved
+2026 / proposed_pair_aware / late_blight: 12288/20499 saved
+2026 / proposed_pair_aware / late_blight: 14336/20499 saved
+2026 / proposed_pair_aware / late_blight: 16384/20499 saved
+2026 / proposed_pair_aware / late_blight: 18432/20499 saved
+2026 / proposed_pair_aware / late_blight: 20480/20499 saved
+2026 / proposed_pair_aware / late_blight: 20499/20499 saved
+2026 / random_pool_matched / late_blight: 2048/20499 saved
+2026 / random_pool_matched / late_blight: 4096/20499 saved
+2026 / random_pool_matched / late_blight: 6144/20499 saved
+2026 / random_pool_matched / late_blight: 8192/20499 saved
+2026 / random_pool_matched / late_blight: 10240/20499 saved
+2026 / random_pool_matched / late_blight: 12288/20499 saved
+2026 / random_pool_matched / late_blight: 14336/20499 saved
+2026 / random_pool_matched / late_blight: 16384/20499 saved
+2026 / random_pool_matched / late_blight: 18432/20499 saved
+2026 / random_pool_matched / late_blight: 20480/20499 saved
+2026 / random_pool_matched / late_blight: 20499/20499 saved
+late_blight: all 21 models complete.
+
+Creating final ZIP...
+
+FINAL CELL COMPLETE
+
+Field results by seed:
+ seed                 arm  accuracy  macro_f1
+   42            vit_base  0.938202  0.937445
+   42    continued_no_aug  0.940058  0.939603
+   42             uniform  0.948013  0.947327
+   42   inverse_frequency  0.945867  0.945178
+   42          class_only  0.941455  0.941011
+   42 proposed_pair_aware  0.945015  0.944556
+   42 random_pool_matched  0.934454  0.934162
+  123            vit_base  0.933466  0.932175
+  123    continued_no_aug  0.917727  0.916187
+  123             uniform  0.961385  0.960601
+  123   inverse_frequency  0.935408  0.933976
+  123          class_only  0.956036  0.955356
+  123 proposed_pair_aware  0.962270  0.961599
+  123 random_pool_matched  0.948115  0.947243
+ 2026            vit_base  0.818829  0.815676
+ 2026    continued_no_aug  0.824655  0.820539
+ 2026             uniform  0.862555  0.862131
+ 2026   inverse_frequency  0.901886  0.902055
+ 2026          class_only  0.773366  0.760619
+ 2026 proposed_pair_aware  0.762703  0.746813
+ 2026 random_pool_matched  0.777318  0.765358
+
+Mean ± SD:
+                arm  macro_f1_mean  macro_f1_std
+           vit_base       0.895098      0.068833
+   continued_no_aug       0.892110      0.063078
+            uniform       0.923353      0.053434
+  inverse_frequency       0.927070      0.022376
+         class_only       0.885662      0.108528
+proposed_pair_aware       0.884323      0.119391
+random_pool_matched       0.882255      0.101447
+
+Paired differences across seeds:
+         comparator  seeds  mean_delta  sd_delta  minimum_delta  maximum_delta  positive_seeds
+           vit_base      3   -0.010776  0.051527      -0.068862       0.029424               2
+   continued_no_aug      3   -0.007787  0.060582      -0.073726       0.045411               2
+            uniform      3   -0.039031  0.066094      -0.115318       0.000997               1
+  inverse_frequency      3   -0.042747  0.098441      -0.155242       0.027622               1
+         class_only      3   -0.001339  0.010880      -0.013805       0.006243               2
+random_pool_matched      3    0.002068  0.017961      -0.018545       0.014355               2
+
+ZIP: /content/drive/MyDrive/Potato_Disease_Research/multiseed/exports/Potato_Multiseed_Final_Results.zip
+ZIP size: 20.5 MB
+RECOVERY AND ANALYSIS COMPLETE. Original single-seed outputs preserved.

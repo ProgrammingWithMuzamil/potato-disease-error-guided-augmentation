@@ -1,0 +1,5 @@
+split,healthy,early_blight,late_blight,total
+train,96,616,584,1296
+feedback,24,144,156,324
+selection,16,96,104,216
+test,16,144,156,316
